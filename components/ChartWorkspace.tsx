@@ -114,9 +114,9 @@ export function ChartWorkspace() {
         </div>
       </div>
 
-      {/* Chart area */}
+      {/* Chart area - takes remaining height */}
       <div className="relative min-h-0 flex-1">
-        <Chart candles={candles} height={typeof window !== "undefined" ? window.innerHeight - 96 : 600} />
+        <Chart candles={candles} />
       </div>
 
       {/* Footer status */}

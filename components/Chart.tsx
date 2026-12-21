@@ -5,6 +5,8 @@ import {
   createChart,
   ColorType,
   CrosshairMode,
+  CandlestickSeries,
+  HistogramSeries,
   type IChartApi,
   type ISeriesApi,
   type CandlestickData,
@@ -15,10 +17,9 @@ import type { Candle } from "@/lib/mockData";
 
 type ChartProps = {
   candles: Candle[];
-  height?: number;
 };
 
-export function Chart({ candles, height = 500 }: ChartProps) {
+export function Chart({ candles }: ChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
@@ -65,11 +66,10 @@ export function Chart({ candles, height = 500 }: ChartProps) {
         timeVisible: true,
         secondsVisible: false,
       },
-      width: containerRef.current.clientWidth,
-      height,
+      autoSize: true,
     });
 
-    const candleSeries = chart.addCandlestickSeries({
+    const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: "#0ecb81",
       downColor: "#f6465d",
       borderUpColor: "#0ecb81",
@@ -78,7 +78,7 @@ export function Chart({ candles, height = 500 }: ChartProps) {
       wickDownColor: "#f6465d",
     });
 
-    const volumeSeries = chart.addHistogramSeries({
+    const volumeSeries = chart.addSeries(HistogramSeries, {
       color: "#26a69a",
       priceFormat: { type: "volume" },
       priceScaleId: "",
@@ -95,24 +95,13 @@ export function Chart({ candles, height = 500 }: ChartProps) {
     candleSeriesRef.current = candleSeries;
     volumeSeriesRef.current = volumeSeries;
 
-    const handleResize = () => {
-      if (containerRef.current && chartRef.current) {
-        chartRef.current.applyOptions({
-          width: containerRef.current.clientWidth,
-        });
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-
     return () => {
-      window.removeEventListener("resize", handleResize);
       chart.remove();
       chartRef.current = null;
       candleSeriesRef.current = null;
       volumeSeriesRef.current = null;
     };
-  }, [height]);
+  }, []);
 
   // Update data when candles change
   useEffect(() => {
@@ -142,11 +131,5 @@ export function Chart({ candles, height = 500 }: ChartProps) {
     chartRef.current?.timeScale().fitContent();
   }, [candles]);
 
-  return (
-    <div
-      ref={containerRef}
-      className="w-full"
-      style={{ height: `${height}px` }}
-    />
-  );
+  return <div ref={containerRef} className="h-full w-full" />;
 }
